@@ -117,10 +117,21 @@ print(f"{len(a_inserer)} nouveaux à insérer :\n")
 for p in a_inserer:
     print(f"- {p['entreprise']} ({p['activite']}) — {p['notes']}")
 
+nb_ajoutes = 0
+
 if not a_inserer:
     print("\nRien de nouveau à insérer aujourd'hui.")
 elif EXECUTER:
     resultat = supabase.table("prospects").insert(a_inserer).execute()
-    print(f"\n{len(resultat.data)} prospects insérés dans le CRM Lumine.")
+    nb_ajoutes = len(resultat.data)
+    print(f"\n{nb_ajoutes} prospects insérés dans le CRM Lumine.")
 else:
     print("\nEXECUTER = False → rien n'a été écrit dans la base.")
+
+# Journal de passage — alimente le flag affiché en haut de /prospection
+if EXECUTER:
+    supabase.table("agent_prospection_runs").insert({
+        "nb_prospects_trouves": len(prospects),
+        "nb_prospects_ajoutes": nb_ajoutes,
+        "statut": "ok",
+    }).execute()
