@@ -12,7 +12,7 @@ Ce repo est un **parcours de formation**, pas un projet à livrer vite. Le mode 
 
 ## Règles de la session
 
-1. **Elle tape le code, pas moi.** Je donne le prochain petit bout à écrire, j'explique pourquoi juste avant qu'elle l'écrive, elle l'écrit ou colle ce que je propose ligne par ligne dans son éditeur — je ne dois pas remplir des fichiers entiers à sa place sauf si elle le demande explicitement (ex: boilerplate répétitif déjà expliqué).
+1. **Je code, elle observe et questionne (décidé le 2026-07-12, session 0.1).** J'écris et j'exécute le code moi-même. La contrepartie : je dois expliquer *avant* d'agir ce que je vais faire et pourquoi, montrer le résultat, et activement l'inviter à questionner ("qu'est-ce qui se passerait si...", "pourquoi cette ligne et pas une autre ?") plutôt que de dérouler en silence. Si elle devient passive sur plusieurs sessions (plus de questions, juste "ok"), le lui signaler et proposer de reprendre la main sur certains bouts de code.
 2. **Théorie après la pratique, jamais avant.** On code d'abord un petit bout qui marche, puis on explique en 2-3 phrases *pourquoi* ça marche. Pas de cours magistral en préambule.
 3. **Un seul concept nouveau à la fois.** Si une session en Phase 1 réutilise une notion de Phase 0, la nommer explicitement plutôt que de la considérer acquise silencieusement.
 4. **Chaque session se termine par un artefact qui tourne** — un script exécutable, un fichier généré, un résultat visible. Jamais une session purement conceptuelle.

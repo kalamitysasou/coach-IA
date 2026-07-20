@@ -10,13 +10,14 @@ Cible fil rouge : **agent de prospection Lumine** — repérer les artisans/comm
 
 Objectif : être capable de lire/écrire un script Python simple et d'appeler une IA depuis du code (pas juste depuis un chat).
 
-- [ ] **0.1 — Environnement de travail**
+- [x] **0.1 — Environnement de travail**
   Installer Python + VS Code (déjà en place), comprendre la différence entre un site statique (Lumine) et un script qui s'exécute (agent). Premier script : lire une liste d'entreprises fictives et l'afficher.
   *Concepts : terminal, exécuter un fichier `.py`, variables, `print`, listes.*
 
-- [ ] **0.2 — Parler à une IA depuis du code**
+- [ ] **0.2 — Parler à une IA depuis du code** *(en pause — voir note)*
   Créer une clé API Anthropic, faire le tout premier appel à Claude en Python (pas via le chat). Comprendre tokens, coût, ce qui différencie un appel API d'une conversation dans l'app.
   *Concepts : API, clé secrète (`.env`), requête/réponse, prompt.*
+  *Note (2026-07-12) : bloqué sur "credit balance too low" côté compte Anthropic. Sandrine ne souhaite pas ajouter de crédit pour l'instant → on a sauté à la Phase 1, entièrement gratuite. À reprendre quand elle voudra investir quelques euros (coût réel très faible avec Haiku, à chiffrer avant de lui redemander).*
 
 - [ ] **0.3 — Manipuler des données comme un pro**
   Boucler sur une liste d'entreprises, filtrer celles qui correspondent à un critère (ex : secteur d'activité), construire un dictionnaire par entreprise.
@@ -26,21 +27,21 @@ Objectif : être capable de lire/écrire un script Python simple et d'appeler un
 
 Objectif : un script qui sort une vraie liste d'entreprises en Gironde sans site web, en CSV, utilisable dès aujourd'hui dans ta prospection.
 
-- [ ] **1.1 — Sources de données légales**
-  Pourquoi on n'aspire pas Google Maps directement (ToS, risque de blocage/juridique) et ce qu'on utilise à la place : API SIRENE/INSEE (officielle, gratuite, toutes les entreprises françaises) + Google Places API (pour vérifier l'existence d'un site).
+- [x] **1.1 — Sources de données légales**
+  Pourquoi on n'aspire pas Google Maps directement (ToS, risque de blocage/juridique) et ce qu'on utilise à la place : `recherche-entreprises.api.gouv.fr`, l'API publique officielle (basée sur SIRENE), gratuite, sans clé requise.
   *Concepts : API publique vs scraping, ce que dit la loi, quotas.*
 
-- [ ] **1.2 — Récupérer les entreprises en Gironde**
-  Script qui interroge l'API SIRENE : entreprises actives en Gironde, filtrées par secteur (artisans, commerces indépendants — cœur de cible Lumine).
-  *Concepts : requêtes HTTP (`requests`), paramètres de filtre, pagination.*
+- [x] **1.2 — Récupérer les entreprises en Gironde**
+  Script qui interroge l'API sur plusieurs métiers (plombier, électricien, paysagiste, maçon, peintre, coiffeur), filtre les entreprises mono-établissement et actives → 29 vrais prospects Gironde obtenus. *Découverte en route : une recherche sans mot-clé remonte de grosses enseignes nationales plutôt que des indépendants locaux — un mot-clé métier + filtre mono-établissement règle le problème.*
+  *Concepts : requêtes HTTP (`requests`), paramètres de filtre, boucle sur plusieurs recherches, dictionnaires.*
 
-- [ ] **1.3 — Détecter l'absence de site web**
-  Croiser chaque entreprise avec Google Places API : a-t-elle un champ "site web" renseigné ? Marquer les prospects qualifiés.
-  *Concepts : croiser deux sources de données, gérer les cas manquants/erreurs.*
+- [x] **1.3 — Détecter l'absence de site web** *(vérification manuelle — automatisation complète en attente)*
+  Vérifié à la main sur 8 des 29 prospects : 5/8 qualifiés (pas de site perso). Découverte clé : bien distinguer un vrai site perso d'une fiche annuaire (PagesJaunes, Societe.com...) ou d'une page de réservation (Planity, Fresha) — sinon on disqualifie à tort. L'automatisation à grande échelle (Google Places) est en attente de la décision facturation Google Cloud.
+  *Concepts : croiser deux sources de données, gérer les cas ambigus, définir un critère de qualification précis.*
 
-- [ ] **1.4 — Export CSV exploitable**
-  Sortir un fichier `prospects.csv` propre (nom, adresse, téléphone, secteur, statut site web) que tu peux ouvrir dans Excel/Sheets direct.
-  *Concepts : écrire un fichier, format CSV, premier livrable réel.*
+- [x] **1.4 — Intégration directe dans le CRM Lumine** *(dépassé le plan initial — CSV remplacé par une vraie intégration)*
+  Au lieu d'un simple CSV, le script écrit directement dans la table `prospects` de production (Supabase) via la clé `service_role`, avec dédoublonnage. 27 prospects réels insérés et visibles dans `/prospection`. Au passage : découverte et correction d'un décalage de schéma préexistant sur cette table (voir `Lumine/admin-crm/migrations/fix_prospects_table.sql`) qui empêchait probablement la page `/prospection` de fonctionner correctement.
+  *Concepts : clé service_role vs anon, RLS (Row Level Security), mode aperçu avant écriture (`EXECUTER = True/False`), lire un schéma de base de données avant d'écrire dedans.*
 
 ## Phase 2 — Ajouter l'intelligence (3 sessions)
 
