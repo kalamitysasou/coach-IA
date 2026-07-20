@@ -40,8 +40,12 @@ Objectif : un script qui sort une vraie liste d'entreprises en Gironde sans site
   *Concepts : croiser deux sources de données, heuristique vs certitude, requêtes HTTP directes (`requests.head`).*
 
 - [x] **1.4 — Intégration directe dans le CRM Lumine** *(dépassé le plan initial — CSV remplacé par une vraie intégration)*
-  Au lieu d'un simple CSV, le script écrit directement dans la table `prospects` de production (Supabase) via la clé `service_role`, avec dédoublonnage. 27 prospects réels insérés et visibles dans `/prospection`. Au passage : découverte et correction d'un décalage de schéma préexistant sur cette table (voir `Lumine/admin-crm/migrations/fix_prospects_table.sql`) qui empêchait probablement la page `/prospection` de fonctionner correctement.
-  *Concepts : clé service_role vs anon, RLS (Row Level Security), mode aperçu avant écriture (`EXECUTER = True/False`), lire un schéma de base de données avant d'écrire dedans.*
+  Au lieu d'un simple CSV, le script écrit directement dans la table `prospects` de production (Supabase) via la clé `service_role`, avec dédoublonnage. 68 prospects réels insérés et visibles dans `/prospection`. Au passage : découverte et correction d'un décalage de schéma préexistant sur cette table (voir `Lumine/admin-crm/migrations/fix_prospects_table.sql`), et d'une confusion entre deux projets Supabase (Lumine et seldImmobilier partagent la même base) qui empêchait l'affichage des prospects — corrigé en ajoutant l'email admin de Sandrine dans `profiles`.
+  *Concepts : clé service_role vs anon, RLS (Row Level Security), mode aperçu avant écriture (`EXECUTER = True/False`), lire un schéma de base de données avant d'écrire dedans, débogage d'un problème de permissions.*
+
+- [x] **1.5 — Flag "dernier passage de l'agent" + enrichissement contact**
+  Nouvelle table `agent_prospection_runs` journalisant chaque exécution (date, nombre trouvé/ajouté), affichée en badge sur `/prospection`. Puis enrichissement manuel des 67 prospects (recherche web par entreprise) : téléphone/email pour ~15, et découverte que 12 avaient en réalité déjà un site pro que l'heuristique automatique (session 1.3) n'avait pas su détecter (nom commercial différent du nom légal SIRENE) — limite importante à connaître de cette méthode gratuite.
+  *Concepts : journal d'exécution (logging), enrichissement de données, limites d'une heuristique automatique face à la réalité du terrain.*
 
 ## Phase 2 — Ajouter l'intelligence (3 sessions)
 
