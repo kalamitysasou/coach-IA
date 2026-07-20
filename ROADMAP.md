@@ -35,9 +35,9 @@ Objectif : un script qui sort une vraie liste d'entreprises en Gironde sans site
   Script qui interroge l'API sur plusieurs métiers (plombier, électricien, paysagiste, maçon, peintre, coiffeur), filtre les entreprises mono-établissement et actives → 29 vrais prospects Gironde obtenus. *Découverte en route : une recherche sans mot-clé remonte de grosses enseignes nationales plutôt que des indépendants locaux — un mot-clé métier + filtre mono-établissement règle le problème.*
   *Concepts : requêtes HTTP (`requests`), paramètres de filtre, boucle sur plusieurs recherches, dictionnaires.*
 
-- [x] **1.3 — Détecter l'absence de site web** *(vérification manuelle — automatisation complète en attente)*
-  Vérifié à la main sur 8 des 29 prospects : 5/8 qualifiés (pas de site perso). Découverte clé : bien distinguer un vrai site perso d'une fiche annuaire (PagesJaunes, Societe.com...) ou d'une page de réservation (Planity, Fresha) — sinon on disqualifie à tort. L'automatisation à grande échelle (Google Places) est en attente de la décision facturation Google Cloud.
-  *Concepts : croiser deux sources de données, gérer les cas ambigus, définir un critère de qualification précis.*
+- [x] **1.3 — Détecter l'absence de site web**
+  Vérification manuelle initiale sur 8/29 prospects (5/8 qualifiés). Puis automatisation 100% gratuite sans Google Places : test de noms de domaine probables (nom d'entreprise → `.fr`/`.com`) en requête HTTP directe — pas de scraping, pas de compte à créer. Moins fiable qu'une vraie API mais suffisant comme premier filtre.
+  *Concepts : croiser deux sources de données, heuristique vs certitude, requêtes HTTP directes (`requests.head`).*
 
 - [x] **1.4 — Intégration directe dans le CRM Lumine** *(dépassé le plan initial — CSV remplacé par une vraie intégration)*
   Au lieu d'un simple CSV, le script écrit directement dans la table `prospects` de production (Supabase) via la clé `service_role`, avec dédoublonnage. 27 prospects réels insérés et visibles dans `/prospection`. Au passage : découverte et correction d'un décalage de schéma préexistant sur cette table (voir `Lumine/admin-crm/migrations/fix_prospects_table.sql`) qui empêchait probablement la page `/prospection` de fonctionner correctement.
@@ -75,9 +75,9 @@ Objectif : comprendre ce qui différencie un agent d'un script, et en construire
   Stocker les prospects déjà traités (fichier JSON ou SQLite léger) pour ne jamais retraiter deux fois la même entreprise. Amorce d'un mini-CRM (lien avec le pipeline de prospection évoqué côté `puissance`).
   *Concepts : persistance, base de données légère, idempotence.*
 
-- [ ] **3.4 — Exécution planifiée**
-  L'agent tourne seul chaque semaine (tâche planifiée), sans que tu aies à le relancer à la main.
-  *Concepts : automatisation, cron / tâche planifiée Windows.*
+- [x] **3.4 — Exécution planifiée**
+  Tâche planifiée Windows "Lumine - Agent Prospection" : tous les lundis à 8h, `session_05_agent_complet.py` tourne seul et ajoute les nouveaux prospects au CRM. Limite : ne se déclenche que PC allumé + session ouverte. Logs dans `prospection-agent/log.txt`.
+  *Concepts : automatisation, tâche planifiée Windows (`schtasks`), rendre un script indépendant du dossier d'exécution (`Path(__file__)`).*
 
 ## Phase 4 — En faire un produit (3-4 sessions)
 

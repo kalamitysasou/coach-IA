@@ -5,3 +5,4 @@ __pycache__/
 venv/
 *.db
 prospects.csv
+log.txt
